@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Нейросети в создании видео</title>
+<meta name="claude:search" content="Страница «Мой проект» с интерактивной лентой времени о применении нейронных сетей при создании видео: от GAN 2014 года до моделей Veo 3 и Sora 2 и новых законов о маркировке ИИ-контента. Диаграмма периодов с фильтром по темам, карточки событий с иконками, аннотация и список источников. Светлая страница с тёмной шапкой в виде киноплёнки. Похожа на учебный проект или таймлайн.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Unbounded:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* Идея: светлая страница-проект, шапка в виде киноплёнки; главный блок — диаграмма периодов (Ганта) и карточки событий.
+   Цвет несёт смысл: каждая тема ленты имеет свой цвет. */
+:root{
+  --ink:#15132b; --paper:#f4f3fa; --card:#ffffff; --line:#dad7ec; --muted:#5b5877;
+  --arch:#4b4bd1; --model:#c2257e; --law:#a15c00; --future:#0e8a6b; --gold:#ffd166;
+  --f-display:"Unbounded","Onest",system-ui,sans-serif; --f-body:"Onest",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.55}
+h1,h2,h3{font-family:var(--f-display);font-weight:700;line-height:1.2;text-wrap:balance;margin:0}
+a{color:var(--arch)}
+a:focus-visible,button:focus-visible,summary:focus-visible,.bar:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-net" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="6" r="2"/><circle cx="5" cy="18" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="6" r="2"/><circle cx="19" cy="18" r="2"/><path d="M7 6.8l3.2 3.8M7 17.2l3.2-3.8M14 10.8l3.2-3.8M14 13.2l3.2 3.8"/></g></symbol>
+    <symbol id="i-swap" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h14M14 4l4 4-4 4M20 16H6M10 12l-4 4 4 4"/></g></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/><path d="M9 12l2 2 4-4"/></g></symbol>
+    <symbol id="i-attn" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="2.2"/><circle cx="4.5" cy="5" r="1.4"/><circle cx="19.5" cy="5" r="1.4"/><circle cx="4.5" cy="19" r="1.4"/><circle cx="19.5" cy="19" r="1.4"/><path d="M10.4 10.4L5.6 6M13.6 10.4L18.4 6M10.4 13.6L5.6 18M13.6 13.6L18.4 18"/></g></symbol>
+    <symbol id="i-noise" viewBox="0 0 24 24"><g fill="currentColor"><rect x="3" y="3" width="3" height="3" rx=".6"/><rect x="9" y="4" width="3" height="3" rx=".6" opacity=".7"/><rect x="15" y="3" width="3" height="3" rx=".6" opacity=".45"/><rect x="4" y="9" width="3" height="3" rx=".6" opacity=".7"/><rect x="10" y="10" width="3" height="3" rx=".6"/><rect x="17" y="9" width="3" height="3" rx=".6" opacity=".7"/><rect x="3" y="15" width="3" height="3" rx=".6" opacity=".45"/><rect x="9" y="16" width="3" height="3" rx=".6" opacity=".7"/><rect x="15" y="15" width="3" height="3" rx=".6"/></g></symbol>
+    <symbol id="i-layers" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/></g></symbol>
+    <symbol id="i-box" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8l9-5 9 5v8l-9 5-9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/></g></symbol>
+    <symbol id="i-scales" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v16M7 20h10M5 7h14M5 7l-3 7a3 3 0 006 0zM19 7l-3 7a3 3 0 006 0z"/></g></symbol>
+    <symbol id="i-film" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 5v14M17 5v14M3 9h4M3 15h4M17 9h4M17 15h4"/></g></symbol>
+    <symbol id="i-person" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c0-4 3-6 7-6s7 2 7 6"/></g></symbol>
+    <symbol id="i-sound" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10v4h4l5 4V6l-5 4z"/><path d="M16 9a4 4 0 010 6M18.5 6.5a8 8 0 010 11"/></g></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M10 8.5l6 3.5-6 3.5z"/></g></symbol>
+    <symbol id="i-power" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 3v9M6.5 6.5a8 8 0 1011 0"/></g></symbol>
+    <symbol id="i-stars" viewBox="0 0 24 24"><g fill="currentColor"><circle cx="12" cy="4" r="1.6"/><circle cx="18.9" cy="8" r="1.6"/><circle cx="18.9" cy="16" r="1.6"/><circle cx="12" cy="20" r="1.6"/><circle cx="5.1" cy="16" r="1.6"/><circle cx="5.1" cy="8" r="1.6"/></g></symbol>
+    <symbol id="i-tag" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.2" fill="currentColor"/></g></symbol>
+    <symbol id="i-rocket" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c4 2 6 6 5 11l-3 3h-4l-3-3c-1-5 1-9 5-11z"/><circle cx="12" cy="10" r="1.8"/><path d="M7 16l-3 4 4-1M17 16l3 4-4-1"/></g></symbol>
+  </defs>
+</svg>
+
+<style>
+/* Шапка */
+.hero{background:var(--ink);color:#fff;position:relative;overflow:hidden}
+.hero::before,.hero::after{content:"";position:absolute;left:0;right:0;height:14px;
+  background:repeating-linear-gradient(90deg,transparent 0 10px,rgba(255,255,255,.16) 10px 22px,transparent 22px 32px);
+  -webkit-mask:linear-gradient(#000,#000);}
+.hero::before{top:10px}.hero::after{bottom:10px}
+.hero .wrap{padding-top:56px;padding-bottom:56px;display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:32px;align-items:center}
+.eyebrow{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--gold);font-weight:600;margin:0 0 14px}
+.hero h1{font-size:clamp(26px,4.4vw,46px)}
+.hero .theme{color:#c9c6e6;margin:16px 0 0;max-width:60ch}
+.author{margin:26px 0 0;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;font-weight:500}
+.author b{color:var(--gold);font-weight:600}
+.facts{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.fact{border:1px solid rgba(255,255,255,.18);border-radius:12px;padding:14px 16px;background:rgba(255,255,255,.04)}
+.fact strong{display:block;font-family:var(--f-display);font-size:30px;line-height:1.1;font-variant-numeric:tabular-nums}
+.fact span{font-size:14px;color:#c9c6e6}
+@media (max-width:820px){.hero .wrap{grid-template-columns:1fr;padding-top:48px;padding-bottom:48px}}
+.nav{background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
+.nav .wrap{display:flex;gap:6px;overflow-x:auto;padding-top:8px;padding-bottom:8px}
+.nav a{white-space:nowrap;text-decoration:none;color:var(--ink);font-weight:500;font-size:15px;padding:8px 14px;border-radius:999px}
+.nav a:hover{background:var(--paper)}
+section{padding:56px 0 8px}
+section h2{font-size:clamp(22px,3vw,30px);margin-bottom:8px}
+.lead{color:var(--muted);margin:0 0 24px;max-width:70ch}
+</style>
+
+<header class="hero">
+  <div class="wrap">
+    <div>
+      <p class="eyebrow">Мой проект</p>
+      <h1>Применение нейронных сетей при создании видео</h1>
+      <p class="theme">Технологии, инструменты, возможности и перспективы развития. Интерактивная лента времени показывает, как за десять лет нейросети дошли от первых подделок лиц до роликов со звуком.</p>
+      <p class="author"><b>Чайка Сергей Александрович</b><span>обучающийся группы ТАДс 1902</span></p>
+    </div>
+    <div class="facts" aria-label="Коротко о ленте">
+      <div class="fact"><strong>16</strong><span>событий на ленте</span></div>
+      <div class="fact"><strong>5</strong><span>продолжаются по настоящее время</span></div>
+      <div class="fact"><strong>2014–2027</strong><span>охваченный период</span></div>
+      <div class="fact"><strong>4</strong><span>темы, у каждой свой цвет</span></div>
+    </div>
+  </div>
+</header>
+<nav class="nav" aria-label="Разделы страницы"><div class="wrap">
+  <a href="#annotation">Аннотация</a><a href="#resources">Ресурсы</a><a href="#lenta">Лента времени</a><a href="#cards">Карточки событий</a><a href="#dates">Даты для УДОБЫ</a><a href="#sources">Источники</a>
+</div></nav>
+
+<main>
+<style>
+.annot{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:28px}
+.annot p{margin:0 0 14px;max-width:68ch}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px}
+.panel h3{font-size:16px;margin-bottom:12px}
+.panel ul{margin:0;padding-left:20px;display:grid;gap:8px}
+.res{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px}
+.res article{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+.res svg.ill{width:100%;height:auto;display:block;background:#eceaf8}
+.res .body{padding:18px 20px 20px;display:grid;gap:8px}
+.res h3{font-size:17px}
+.res p{margin:0;color:var(--muted)}
+.res a.btn{justify-self:start;margin-top:4px;font-weight:600;text-decoration:none;color:#fff;background:var(--ink);padding:9px 16px;border-radius:10px}
+.res a.btn:hover{background:var(--arch)}
+@media (max-width:820px){.annot{grid-template-columns:1fr}}
+</style>
+<section id="annotation"><div class="wrap">
+  <h2>Аннотация проекта</h2>
+  <p class="lead">О чём проект и для кого он.</p>
+  <div class="annot">
+    <div>
+      <p>Проект посвящён тому, как нейронные сети меняют создание видео. Он показывает, на каких архитектурах держатся современные видеомодели — от генеративно-состязательных сетей до диффузионных трансформеров, — какие инструменты доступны авторам и что эти технологии умеют уже сейчас.</p>
+      <p>Отдельное внимание уделено границам возможного: артефактам изображения, ограниченной длительности роликов, дипфейкам, авторским правам и охране изображения гражданина. Рассмотрены российские и европейские правила маркировки синтетического контента.</p>
+      <p>Проект рассчитан на студентов и всех, кто интересуется нейросетями и цифровым видео. В него входят два ресурса: реферат и интерактивная лента времени.</p>
+    </div>
+    <aside class="panel">
+      <h3>Что узнает читатель</h3>
+      <ul>
+        <li>Как устроены GAN, трансформеры и диффузионные модели.</li>
+        <li>Какие сервисы и открытые модели создают видео и почему рынок нестабилен.</li>
+        <li>Где проходят правовые границы для дипфейков и синтетического видео.</li>
+        <li>В каких направлениях технологии, вероятно, будут развиваться.</li>
+      </ul>
+    </aside>
+  </div>
+</div></section>
+
+<section id="resources"><div class="wrap">
+  <h2>Ресурсы проекта</h2>
+  <p class="lead">Иллюстрации к ресурсам сделаны в одном стиле.</p>
+  <div class="res">
+    <article>
+      <svg class="ill" viewBox="0 0 320 150" role="img" aria-label="Иллюстрация: лист реферата и схема нейронной сети">
+        <rect x="46" y="18" width="96" height="116" rx="8" fill="#fff" stroke="#15132b" stroke-width="2.5"/>
+        <path d="M60 40h54M60 54h68M60 68h44M60 82h68M60 96h56M60 110h40" stroke="#b9b5d9" stroke-width="5" stroke-linecap="round"/>
+        <rect x="60" y="30" width="30" height="5" rx="2.5" fill="#4b4bd1"/>
+        <g stroke="#4b4bd1" stroke-width="2" opacity=".55"><path d="M200 45L240 75M200 45L240 105M200 75L240 75M200 75L240 105M200 105L240 75M200 105L240 105M240 75L280 60M240 75L280 90M240 105L280 60M240 105L280 90"/></g>
+        <g fill="#fff" stroke="#15132b" stroke-width="2.5"><circle cx="200" cy="45" r="9"/><circle cx="200" cy="75" r="9"/><circle cx="200" cy="105" r="9"/><circle cx="240" cy="75" r="9"/><circle cx="240" cy="105" r="9"/></g>
+        <g fill="#4b4bd1" stroke="#15132b" stroke-width="2.5"><circle cx="280" cy="60" r="9"/><circle cx="280" cy="90" r="9"/></g>
+      </svg>
+      <div class="body">
+        <h3>Реферат</h3>
+        <p>Три главы: архитектуры нейросетей и этапы развития, технологии и инструменты, возможности, риски и перспективы. Опирается на 24 источника, включая нормативные акты.</p>
+      </div>
+    </article>
+    <article>
+      <svg class="ill" viewBox="0 0 320 150" role="img" aria-label="Иллюстрация: диаграмма периодов с отметкой «сегодня»">
+        <g stroke="#cfcbe8" stroke-width="2"><path d="M40 20v110M100 20v110M160 20v110M220 20v110M280 20v110"/></g>
+        <rect x="40" y="28" width="150" height="14" rx="7" fill="#4b4bd1"/>
+        <rect x="100" y="52" width="180" height="14" rx="7" fill="#c2257E"/>
+        <rect x="70" y="76" width="90" height="14" rx="7" fill="#a15c00"/>
+        <rect x="150" y="100" width="130" height="14" rx="7" fill="none" stroke="#0e8a6b" stroke-width="2.5" stroke-dasharray="6 4"/>
+        <path d="M232 14v122" stroke="#15132b" stroke-width="3" stroke-dasharray="3 5"/>
+        <circle cx="232" cy="14" r="6" fill="#ffd166" stroke="#15132b" stroke-width="2.5"/>
+      </svg>
+      <div class="body">
+        <h3>Интерактивная лента времени</h3>
+        <p>16 событий с 2014 года: периоды пересекаются, часть продолжается по настоящее время. Можно фильтровать по темам и открывать карточки.</p>
+        <a class="btn" href="#lenta">Открыть ленту</a>
+      </div>
+    </article>
+  </div>
+</div></section>
+
+<style>
+/* Лента: диаграмма периодов */
+.legend{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 18px;padding:0;list-style:none}
+.chip{display:inline-flex;align-items:center;gap:8px;border:1.5px solid var(--c);color:var(--c);background:var(--card);border-radius:999px;padding:7px 14px;font:600 14px var(--f-body);cursor:pointer}
+.chip i{width:12px;height:12px;border-radius:50%;background:var(--c)}
+.chip[aria-pressed="true"]{background:var(--c);color:#fff}
+.chip[aria-pressed="true"] i{background:#fff}
+.chip.all{--c:var(--ink)}
+.cat-arch{--c:var(--arch)}.cat-model{--c:var(--model)}.cat-law{--c:var(--law)}.cat-future{--c:var(--future)}
+.gantt-wrap{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow-x:auto}
+.gantt{min-width:980px;--label:260px;--cols:15}
+.g-row{display:grid;grid-template-columns:var(--label) 1fr;align-items:stretch;border-top:1px solid #edebf6}
+.g-row.head{border-top:0;background:#f8f7fd;position:sticky;top:0}
+.g-label{position:sticky;left:0;z-index:2;background:var(--card);display:flex;gap:10px;align-items:center;padding:8px 12px;border-right:1px solid var(--line);min-width:0}
+.g-row.head .g-label{background:#f8f7fd;font-size:13px;font-weight:600;color:var(--muted)}
+.g-label svg{width:20px;height:20px;flex:none;color:var(--c)}
+.g-label button{all:unset;cursor:pointer;display:block;min-width:0}
+.g-label button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.g-label strong{display:block;font-size:13.5px;line-height:1.25;font-weight:600}
+.g-label small{display:block;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.years{display:grid;grid-template-columns:repeat(var(--cols),1fr);font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.years span{padding:9px 0 9px 6px;border-left:1px solid var(--line)}
+.track{position:relative;min-height:40px;background:repeating-linear-gradient(90deg,transparent 0 calc(100%/var(--cols) - 1px),#edebf6 calc(100%/var(--cols) - 1px) calc(100%/var(--cols)))}
+.bar{position:absolute;top:50%;transform:translateY(-50%);height:18px;min-width:8px;border-radius:9px;background:var(--c);border:0;padding:0;cursor:pointer}
+.bar.now{border-radius:9px 0 0 9px;clip-path:polygon(0 0,calc(100% - 11px) 0,100% 50%,calc(100% - 11px) 100%,0 100%);border-radius:9px 0 0 9px}
+.bar.forecast{background:repeating-linear-gradient(135deg,transparent 0 5px,color-mix(in srgb,var(--c) 28%,transparent) 5px 10px);box-shadow:inset 0 0 0 2px var(--c)}
+.bar:hover,.g-row.active .bar{box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 30%,transparent)}
+.bar.forecast:hover{box-shadow:inset 0 0 0 2px var(--c),0 0 0 3px color-mix(in srgb,var(--c) 30%,transparent)}
+.today{position:absolute;top:0;bottom:0;width:0;border-left:2px dashed var(--ink);z-index:1;pointer-events:none}
+.g-row.head .today{display:none}
+.today-tag{position:absolute;top:3px;transform:translateX(-50%);background:var(--ink);color:#fff;font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px;white-space:nowrap}
+.g-row[hidden]{display:none}
+.hint{font-size:14px;color:var(--muted);margin:12px 0 0}
+.keys{display:flex;flex-wrap:wrap;gap:8px 22px;margin:14px 0 0;font-size:14px;color:var(--muted)}
+.keys span{display:inline-flex;align-items:center;gap:8px}
+.keys i{display:inline-block;width:34px;height:12px;border-radius:6px;background:var(--ink)}
+.keys i.n{clip-path:polygon(0 0,calc(100% - 8px) 0,100% 50%,calc(100% - 8px) 100%,0 100%);border-radius:6px 0 0 6px}
+.keys i.f{background:repeating-linear-gradient(135deg,transparent 0 4px,rgba(21,19,43,.28) 4px 8px);box-shadow:inset 0 0 0 2px var(--ink)}
+</style>
+<section id="lenta"><div class="wrap">
+  <h2>Лента времени</h2>
+  <p class="lead">Каждая полоса — событие или период. Нажмите на полосу или на название, чтобы перейти к карточке.</p>
+  <ul class="legend" id="legend" aria-label="Фильтр по темам"></ul>
+  <div class="gantt-wrap" tabindex="0" aria-label="Диаграмма периодов, прокручивается по горизонтали">
+    <div class="gantt" id="gantt"></div>
+  </div>
+  <div class="keys" aria-hidden="true">
+    <span><i></i>период или год</span>
+    <span><i class="n"></i>продолжается по настоящее время</span>
+    <span><i class="f"></i>прогноз</span>
+    <span>пунктир — сегодня, 18.12.2026</span>
+  </div>
+  <p class="hint">Звёздочка у даты означает, что в реферате конец периода не назван и граница условная.</p>
+</div></section>
+
+<style>
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:18px}
+.card{background:var(--card);border:1px solid var(--line);border-top:5px solid var(--c);border-radius:12px;padding:18px 18px 16px;display:grid;gap:10px;align-content:start;scroll-margin-top:72px;transition:box-shadow .2s}
+.card[hidden]{display:none}
+.card.flash{box-shadow:0 0 0 4px color-mix(in srgb,var(--c) 35%,transparent)}
+.card .top{display:flex;gap:12px;align-items:center}
+.badge{width:44px;height:44px;border-radius:12px;background:var(--c);color:#fff;display:grid;place-items:center;flex:none}
+.badge svg{width:26px;height:26px}
+.card .cat{font-size:12.5px;font-weight:600;color:var(--c);text-transform:uppercase;letter-spacing:.05em}
+.card .dates{font-size:14px;font-weight:600;font-variant-numeric:tabular-nums}
+.card h3{font-size:16.5px}
+.card p{margin:0;color:#34314f;font-size:15px}
+.card .src{font-size:13px;color:var(--muted)}
+.live{display:inline-block;font-size:11.5px;font-weight:700;color:#fff;background:var(--ink);border-radius:999px;padding:2px 9px;margin-left:6px;vertical-align:1px}
+.live.fc{background:var(--future)}
+</style>
+<section id="cards"><div class="wrap">
+  <h2>Карточки событий</h2>
+  <p class="lead">События расположены по дате начала. У каждой карточки одинаковая схема: значок, даты, заголовок, пояснение и источник из списка литературы реферата.</p>
+  <div class="cards" id="cardlist"></div>
+</div></section>
+
+<style>
+.tbl{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow-x:auto}
+.tbl table{border-collapse:collapse;width:100%;min-width:560px;font-size:14.5px}
+.tbl th,.tbl td{text-align:left;padding:10px 14px;border-bottom:1px solid #edebf6}
+.tbl th{background:#f8f7fd;font-size:13px;color:var(--muted)}
+.tbl td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+details.d{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px 18px}
+details.d summary{cursor:pointer;font-weight:600;padding:14px 0}
+details.d .tbl{margin-bottom:18px}
+ol.src{margin:0;padding-left:0;list-style:none;display:grid;gap:10px;font-size:14.5px}
+ol.src li{display:grid;grid-template-columns:34px 1fr;gap:8px}
+ol.src b{font-variant-numeric:tabular-nums;color:var(--muted)}
+ol.src a{word-break:break-all}
+footer{margin-top:64px;background:var(--ink);color:#c9c6e6;padding:28px 0;font-size:14.5px}
+footer b{color:#fff}
+</style>
+<section id="dates"><div class="wrap">
+  <h2>Даты в формате УДОБЫ</h2>
+  <p class="lead">Формат ГГГГ,ММ,ДД без пробелов. Эту таблицу можно перенести в редактор «Шкала времени».</p>
+  <details class="d"><summary>Показать таблицу дат</summary>
+    <div class="tbl"><table>
+      <thead><tr><th>№</th><th>Начало</th><th>Конец</th><th>Заголовок</th></tr></thead>
+      <tbody id="datebody"></tbody>
+    </table></div>
+  </details>
+</div></section>
+
+<section id="sources"><div class="wrap">
+  <h2>Источники</h2>
+  <p class="lead">Номера совпадают со списком литературы реферата.</p>
+  <ol class="src">
+    <li><b>[1]</b><span>Video generation models as world simulators // OpenAI. 15.02.2024. <a href="https://openai.com/index/video-generation-models-as-world-simulators/">openai.com</a></span></li>
+    <li><b>[2]</b><span>Runway releases an impressive new video-generating AI model // TechCrunch. 31.03.2025. <a href="https://techcrunch.com/2025/03/31/runway-releases-an-impressive-new-video-generating-ai-model">techcrunch.com</a></span></li>
+    <li><b>[3]</b><span>Google Unveils Veo 3 at I/O 2025: Turn Text into Video Clips with Sound // Outlook Business. 21.05.2025. <a href="https://www.outlookbusiness.com/artificial-intelligence/google-unveils-veo-3-at-io-2025-turn-text-into-video-clips-with-sound">outlookbusiness.com</a></span></li>
+    <li><b>[4]</b><span>OpenAI launches Sora 2 with synchronized audio-video generation &amp; a new standalone iOS app // AlternativeTo. 2025. <a href="https://alternativeto.net/news/2025/10/openai-launches-sora-2-with-synchronized-audio-video-generation-and-a-new-standalone-ios-app">alternativeto.net</a></span></li>
+    <li><b>[5]</b><span>Mirsky Y., Lee W. The Creation and Detection of Deepfakes: A Survey // ACM Computing Surveys. 2021. Vol. 54, № 1. Art. 7. DOI: 10.1145/3425780.</span></li>
+    <li><b>[6]</b><span>Бекиров А. Р. Регулирование охраны изображения гражданина: проблемные вопросы теории и практики // Фемида.Science. 2025. № 1 (16). С. 24–33.</span></li>
+    <li><b>[7]</b><span>Госдума приняла закон о развитии ИИ и маркировке созданного нейросетями контента // Ведомости. 08.07.2026. <a href="https://www.vedomosti.ru/technology/news/2026/07/08/1212168-zakon-o-razvitii-ii">vedomosti.ru</a></span></li>
+    <li><b>[11]</b><span>Goodfellow I. et al. Generative Adversarial Nets // NIPS 2014. <a href="https://arxiv.org/abs/1406.2661">arxiv.org/abs/1406.2661</a></span></li>
+    <li><b>[12]</b><span>Vaswani A. et al. Attention Is All You Need // NIPS 2017. <a href="https://arxiv.org/abs/1706.03762">arxiv.org/abs/1706.03762</a></span></li>
+    <li><b>[13]</b><span>Ho J., Jain A., Abbeel P. Denoising Diffusion Probabilistic Models // NeurIPS 2020. <a href="https://arxiv.org/abs/2006.11239">arxiv.org/abs/2006.11239</a></span></li>
+    <li><b>[14]</b><span>Rombach R. et al. High-Resolution Image Synthesis with Latent Diffusion Models // CVPR 2022. <a href="https://arxiv.org/abs/2112.10752">arxiv.org/abs/2112.10752</a></span></li>
+    <li><b>[15]</b><span>Peebles W., Xie S. Scalable Diffusion Models with Transformers // ICCV 2023. <a href="https://arxiv.org/abs/2212.09748">arxiv.org/abs/2212.09748</a></span></li>
+    <li><b>[17]</b><span>Blattmann A. et al. Stable Video Diffusion // arXiv:2311.15127. 2023. <a href="https://arxiv.org/abs/2311.15127">arxiv.org/abs/2311.15127</a></span></li>
+    <li><b>[18]</b><span>What to know about the Sora discontinuation // OpenAI Help Center. 2026. <a href="https://help.openai.com/en/articles/20001152-what-to-know-about-the-sora-discontinuation">help.openai.com</a></span></li>
+    <li><b>[20]</b><span>Гражданский кодекс Российской Федерации (часть первая) от 30.11.1994 № 51-ФЗ (ст. 152, 152.1).</span></li>
+    <li><b>[21]</b><span>Гражданский кодекс Российской Федерации (часть четвёртая) от 18.12.2006 № 230-ФЗ (ст. 1259).</span></li>
+    <li><b>[24]</b><span>Regulation (EU) 2024/1689 (Artificial Intelligence Act) // Official Journal of the European Union. 12.07.2024. <a href="https://eur-lex.europa.eu/legal-content/EN/TXT/PDF/?uri=OJ%3AL_202401689">eur-lex.europa.eu</a></span></li>
+  </ol>
+</div></section>
+</main>
+
+<footer><div class="wrap">
+  <p style="margin:0"><b>Чайка Сергей Александрович</b>, обучающийся группы ТАДс 1902. Проект «Применение нейронных сетей при создании видео: технологии, инструменты, возможности и перспективы развития», 2026. Информация взята из реферата автора.</p>
+</div></footer>
+
+<script>
+/* Данные ленты. Даты: [год, месяц, день]; end: null — по настоящее время. */
+var TODAY=[2026,12,18];
+var CATS={arch:'Архитектуры',model:'Модели и сервисы',law:'Право и риски',future:'Перспективы'};
+var EV=[
+ {id:'gan',cat:'arch',icon:'swap',s:[2014,1,1],e:[2019,12,31],sl:'2014',el:'2019*',t:'GAN: первые реалистичные подделки',x:'Генератор и дискриминатор «соревнуются» друг с другом. Так появились первые реалистичные синтетические лица и подмена лиц в записях.',src:'[5; 11]',ds:'2014',de:'2019'},
+ {id:'fake',cat:'law',icon:'shield',s:[2014,1,1],e:null,sl:'2014',t:'Дипфейки: риски и защита',x:'Подделки используют для обмана и порочащих материалов. В России прямого запрета нет, защита строится на ст. 152 и 152.1 ГК РФ.',src:'[5; 6; 20]',ds:'2014'},
+ {id:'tr',cat:'arch',icon:'attn',s:[2017,1,1],e:null,sl:'2017',t:'Трансформеры и механизм внимания',x:'Модель учитывает связи между всеми элементами последовательности. На этой архитектуре построены современные языковые и мультимодальные модели.',src:'[12]',ds:'2017'},
+ {id:'dif',cat:'arch',icon:'noise',s:[2020,1,1],e:null,sl:'2020',t:'Диффузионные модели',x:'Сеть учится восстанавливать данные из шума, постепенно убирая искажения. Сегодня это основа большинства систем генерации изображений и видео.',src:'[13]',ds:'2020'},
+ {id:'lat',cat:'arch',icon:'layers',s:[2022,1,1],e:[2022,12,31],sl:'2022',el:'2022',t:'Латентная диффузия',x:'Шумоподавление идёт не над пикселями, а в сжатом скрытом представлении. Это резко снижает вычислительные затраты.',src:'[14]',ds:'2022',de:'2022'},
+ {id:'dit',cat:'arch',icon:'net',s:[2023,1,1],e:[2023,12,31],sl:'2023',el:'2023',t:'Диффузионные трансформеры',x:'Свёрточную основу заменили трансформером: качество растёт вместе с размером модели. Такой подход лежит в основе современных видеомоделей.',src:'[15]',ds:'2023',de:'2023'},
+ {id:'court',cat:'law',icon:'scales',s:[2023,1,1],e:[2023,12,31],sl:'2023',el:'2023',t:'Суд: дипфейк — это технический монтаж',x:'Арбитражный суд города Москвы признал дипфейк инструментом технического монтажа и удовлетворил иск правообладателя ролика.',src:'[6; 21]',ds:'2023',de:'2023'},
+ {id:'svd',cat:'model',icon:'box',s:[2023,11,1],e:null,sl:'ноябрь 2023',t:'Stable Video Diffusion',x:'Открытая модель создаёт короткие клипы по тексту или изображению. Её можно запустить на своём компьютере и дообучить под задачу.',src:'[17]',ds:'2023,11'},
+ {id:'sora',cat:'model',icon:'film',s:[2024,2,15],e:[2026,9,24],sl:'15.02.2024',el:'24.09.2026',t:'Sora (OpenAI): от отчёта до отключения API',x:'Отчёт описал видеомодели как путь к симуляторам физического мира, ролики длились до минуты. Закончилось закрытием сервиса.',src:'[1; 18]',ds:'2024,02,15',de:'2026,09,24'},
+ {id:'eu',cat:'law',icon:'stars',s:[2024,6,13],e:[2026,8,2],sl:'13.06.2024',el:'02.08.2026',t:'Акт ЕС об ИИ: от принятия до применения',x:'Регламент 2024/1689 принят в 2024 году. Статья 50 требует маркировать синтетический контент и раскрывать дипфейки.',src:'[24]',ds:'2024,06,13',de:'2026,08,02'},
+ {id:'gen4',cat:'model',icon:'person',s:[2025,3,1],e:[2025,3,31],sl:'март 2025',el:'март 2025',t:'Runway Gen-4',x:'Персонажи, объекты и места остаются согласованными от кадра к кадру по опорным изображениям, без дообучения.',src:'[2]',ds:'2025,03',de:'2025,03'},
+ {id:'veo',cat:'model',icon:'sound',s:[2025,5,1],e:[2025,5,31],sl:'май 2025',el:'май 2025',t:'Google Veo 3 и Flow',x:'Видео создаётся сразу со звуком: эффектами, шумами и диалогами. Во Flow можно повторно использовать персонажей и сцены.',src:'[3]',ds:'2025,05',de:'2025,05'},
+ {id:'sora2',cat:'model',icon:'play',s:[2025,9,30],e:[2026,4,26],sl:'30.09.2025',el:'26.04.2026',t:'Sora 2 и приложение',x:'Синхронный звук, лучшая физика, возможность вставить в ролик себя по короткой записи. Веб-версия и приложение отключены 26.04.2026.',src:'[4; 18]',ds:'2025,09,30',de:'2026,04,26'},
+ {id:'close',cat:'model',icon:'power',s:[2026,3,1],e:[2026,9,24],sl:'март 2026',el:'24.09.2026',t:'Закрытие Sora',x:'OpenAI объявила о закрытии. Рынок нейросетевого видео нестабилен: сервисы быстро появляются и так же быстро исчезают.',src:'[18]',ds:'2026,03',de:'2026,09,24'},
+ {id:'ru',cat:'law',icon:'tag',s:[2026,7,1],e:null,sl:'июль 2026',t:'Закон РФ о маркировке ИИ-контента',x:'Крупные сайты и соцсети (более 500 тысяч пользователей в сутки) должны дать возможность маркировать материалы, созданные с помощью ИИ.',src:'[7]',ds:'2026,07'},
+ {id:'fut',cat:'future',icon:'rocket',s:[2027,1,1],e:[2028,12,31],sl:'2027*',el:'2028*',fc:true,t:'Перспективы развития (прогноз)',x:'Выше качество и управляемость, единые «режиссёрские» инструменты, «модели мира», доступность на обычном оборудовании, маркировка и проверка подлинности.',src:'[1; 3; 4; 7; 17; 23; 24]',ds:'2027',de:'2028'}
+];
+var Y0=2014,Y1=2029;
+function dec(a){return a[0]+(a[1]-1)/12+(a[2]-1)/365}
+var TD=dec(TODAY);
+function pct(v){return (v-Y0)/(Y1-Y0)*100}
+function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;')}
+function range(ev){
+  if(ev.e===null) return ev.sl+' — по настоящее время';
+  if(ev.sl===ev.el) return ev.sl;
+  return ev.sl+' — '+ev.el;
+}
+function svg(n){return '<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-'+n+'"/></svg>'}
+
+var shown={arch:true,model:true,law:true,future:true};
+var sorted=EV.slice().sort(function(a,b){return dec(a.s)-dec(b.s)||a.id.localeCompare(b.id)});
+
+/* легенда-фильтр */
+var lg=document.getElementById('legend');
+lg.innerHTML='<li><button class="chip all" data-cat="all" aria-pressed="true">Все темы</button></li>'+
+ Object.keys(CATS).map(function(k){return '<li><button class="chip cat-'+k+'" data-cat="'+k+'" aria-pressed="true"><i></i>'+CATS[k]+'</button></li>'}).join('');
+
+/* диаграмма */
+var g=document.getElementById('gantt');
+var years='';for(var y=Y0;y<Y1;y++)years+='<span>'+y+'</span>';
+var html='<div class="g-row head"><div class="g-label">События</div><div class="track" style="min-height:0"><div class="years">'+years+'</div></div></div>';
+sorted.forEach(function(ev){
+  var s=pct(dec(ev.s)), e=pct(ev.e===null?TD:dec(ev.e));
+  var cls='bar'+(ev.e===null?' now':'')+(ev.fc?' forecast':'');
+  html+='<div class="g-row cat-'+ev.cat+'" data-id="'+ev.id+'" data-cat="'+ev.cat+'">'+
+   '<div class="g-label">'+svg(ev.icon)+'<button type="button" data-go="'+ev.id+'"><strong>'+esc(ev.t)+'</strong><small>'+range(ev)+'</small></button></div>'+
+   '<div class="track"><span class="today" style="left:'+pct(TD)+'%"></span>'+
+   '<button type="button" class="'+cls+'" data-go="'+ev.id+'" style="left:'+s+'%;width:'+Math.max(e-s,.5)+'%" aria-label="'+esc(ev.t)+', '+range(ev)+'" title="'+esc(ev.t)+' · '+range(ev)+'"></button></div></div>';
+});
+g.innerHTML=html;
+(function(){var t=g.querySelector('.g-row.head .track');
+  var tag=document.createElement('span');tag.className='today-tag';tag.style.left=pct(TD)+'%';tag.textContent='сегодня';t.style.position='relative';t.appendChild(tag);
+  t.style.minHeight='40px';})();
+
+/* карточки */
+document.getElementById('cardlist').innerHTML=sorted.map(function(ev){
+  var live=ev.e===null?'<span class="live">продолжается</span>':(ev.fc?'<span class="live fc">прогноз</span>':'');
+  return '<article class="card cat-'+ev.cat+'" id="ev-'+ev.id+'" data-cat="'+ev.cat+'">'+
+   '<div class="top"><div class="badge">'+svg(ev.icon)+'</div><div><div class="cat">'+CATS[ev.cat]+'</div><div class="dates">'+range(ev)+live+'</div></div></div>'+
+   '<h3>'+esc(ev.t)+'</h3><p>'+esc(ev.x)+'</p><div class="src">Источники: '+ev.src+'</div></article>';
+}).join('');
+
+/* таблица дат для УДОБЫ */
+document.getElementById('datebody').innerHTML=sorted.map(function(ev,i){
+  var end=ev.e===null?'2026,12,18 (по настоящее время)':ev.de;
+  return '<tr><td>'+(i+1)+'</td><td class="num">'+ev.ds+'</td><td class="num">'+end+'</td><td>'+esc(ev.t)+'</td></tr>';
+}).join('');
+
+/* фильтр */
+function applyFilter(){
+  document.querySelectorAll('.g-row[data-cat],.card').forEach(function(n){n.hidden=!shown[n.dataset.cat]});
+  var all=Object.keys(shown).every(function(k){return shown[k]});
+  lg.querySelector('.all').setAttribute('aria-pressed',String(all));
+  lg.querySelectorAll('.chip[data-cat]:not(.all)').forEach(function(b){b.setAttribute('aria-pressed',String(shown[b.dataset.cat]))});
+}
+lg.addEventListener('click',function(e){
+  var b=e.target.closest('.chip');if(!b)return;
+  var c=b.dataset.cat;
+  if(c==='all'){var all=Object.keys(shown).every(function(k){return shown[k]});Object.keys(shown).forEach(function(k){shown[k]=!all});}
+  else shown[c]=!shown[c];
+  applyFilter();
+});
+applyFilter();
+
+/* переход к карточке */
+g.addEventListener('click',function(e){
+  var b=e.target.closest('[data-go]');if(!b)return;
+  var id=b.dataset.go,card=document.getElementById('ev-'+id);
+  if(card&&!card.hidden){
+    card.scrollIntoView({behavior:'smooth',block:'center'});
+    card.classList.add('flash');setTimeout(function(){card.classList.remove('flash')},1600);
+    card.setAttribute('tabindex','-1');card.focus({preventScroll:true});
+  }
+});
+</script>
+</body>
+</html>
